@@ -33,6 +33,12 @@ jobs:
           python3 tests/seed_ci.py
           python3 tests/test_kanban.py
           python3 tests/test_resources.py
+      - name: Print service logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=300 projects gateway people resources eureka mysql
+
       - name: Cleanup
         if: always()
         run: docker compose down --volumes
