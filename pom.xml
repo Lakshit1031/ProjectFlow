@@ -1,0 +1,14 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.hcl</groupId>
+  <artifactId>projectflow</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>eurekaserver</module>
+    <module>people-service</module>
+    <module>project-service</module>
+    <module>resource-service</module>
+    <module>apigateway</module>
+  </modules>
+</project>

@@ -1,0 +1,38 @@
+name: ProjectFlow CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MYSQL_ROOT_PASSWORD: ci-root-only-2026
+      MYSQL_APP_PASSWORD: ci-app-only-2026
+      JWT_KEYSTORE_PASSWORD: ci-jwt-only-2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "27"
+      - name: Generate ephemeral signing key
+        run: |
+          mkdir -p .docker-keys
+          keytool -genkeypair -alias projectflow -keyalg RSA -keysize 2048 -validity 2 -storetype PKCS12 -keystore .docker-keys/projectflow.p12 -storepass:env JWT_KEYSTORE_PASSWORD -dname CN=ProjectFlow-CI
+          keytool -exportcert -alias projectflow -keystore .docker-keys/projectflow.p12 -storepass:env JWT_KEYSTORE_PASSWORD -file .docker-keys/public.crt
+          chmod 600 .docker-keys/projectflow.p12
+          chmod 644 .docker-keys/public.crt
+          echo "PF_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "PF_GID=$(id -g)" >> "$GITHUB_ENV"
+      - name: Build and start isolated stack
+        run: docker compose up --build -d
+      - name: Run gateway integration checks
+        run: |
+          python3 tests/seed_ci.py
+          python3 tests/test_kanban.py
+          python3 tests/test_resources.py
+      - name: Cleanup
+        if: always()
+        run: docker compose down --volumes

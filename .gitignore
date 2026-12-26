@@ -1,0 +1,10 @@
+.run/
+.idea/
+target/
+node_modules/
+dist/
+*.p12
+*.key
+.env
+*.log
+.docker-keys/

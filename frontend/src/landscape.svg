@@ -1,0 +1,18 @@
+<svg viewBox="0 0 700 850" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#211b55"/><stop offset=".36" stop-color="#7256cc"/><stop offset=".61" stop-color="#f3a4af"/><stop offset=".75" stop-color="#ffdaae"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#ffd7af"/><stop offset=".55" stop-color="#e892ce"/><stop offset="1" stop-color="#9880f7"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffe5ab" stop-opacity=".76"/><stop offset="1" stop-color="#ffc999" stop-opacity="0"/></radialGradient>
+<pattern id="stars" width="159" height="117" patternUnits="userSpaceOnUse"><g fill="white" opacity=".55"><circle cx="19" cy="11" r="1"/><circle cx="86" cy="54" r=".8"/><circle cx="130" cy="25" r=".7"/><circle cx="54" cy="98" r="1.2"/></g></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h700v850H0z"/><path fill="url(#stars)" d="M0 0h700v440H0z"/>
+<circle cx="452" cy="496" r="244" fill="url(#light)"/><circle cx="452" cy="496" r="77" fill="#ffedc3"/>
+<g fill="none" stroke="#ffe8d6" opacity=".45"><circle cx="452" cy="496" r="99"/><circle cx="452" cy="496" r="124"/><circle cx="452" cy="496" r="155"/></g>
+<path fill="#a278d4" d="M0 424L121 487 196 465 275 513 347 492 480 552 612 482 700 498V850H0Z"/>
+<path fill="#7754bd" d="M0 398Q110 417 209 491T439 569Q581 548 700 427V850H0Z"/>
+<path fill="#5939a2" d="M0 450Q120 500 209 550T434 592Q560 558 700 484V850H0Z"/>
+<path fill="#38267f" d="M0 520Q114 514 252 582L436 595Q600 570 700 495V850H0Z"/>
+<path fill="url(#water)" d="M443 587C243 611 676 615 420 662S144 735 500 850H131C-23 723 178 689 390 650S248 613 443 587Z"/>
+<path fill="#231953" d="M0 575Q136 582 263 645Q118 669 0 780ZM700 556Q530 606 449 708Q613 759 700 842Z"/>
+<path fill="#151338" d="M0 693Q144 721 204 850H0ZM700 658Q598 686 479 773L580 850H700Z"/>
+<g transform="translate(247 -55)" fill="none" stroke="#35265e" stroke-width="3" stroke-linecap="round"><path d="M261 401q10 -2 16 6q3 -9 13 -11M310 379q7 0 11 5q4 -8 10 -8M249 374q6 0 10 5q2 -7 10 -8"/></g></svg>

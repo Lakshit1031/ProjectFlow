@@ -1,0 +1,99 @@
+name: projectflow
+x-java: &java
+  restart: unless-stopped
+  environment: &base
+    SERVER_ADDRESS: 0.0.0.0
+    SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://eureka:8761/eureka/"}}}}'
+    EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+    JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Xmx384m"
+x-db: &db
+  <<: *base
+  SPRING_DATASOURCE_USERNAME: projectflow
+  SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
+  DB_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
+  SPRING_JPA_SHOW_SQL: "false"
+x-cert: &cert
+  type: bind
+  source: ./.docker-keys/public.crt
+  target: /keys/public.crt
+  read_only: true
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: people_db
+      MYSQL_USER: projectflow
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./setup.sql:/docker-entrypoint-initdb.d/01-schemas.sql:ro
+      - ./docker/init-grants.sql:/docker-entrypoint-initdb.d/02-grants.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  eureka:
+    <<: *java
+    build: {context: ., args: {MODULE: eurekaserver}}
+    environment:
+      <<: *base
+      EUREKA_INSTANCE_HOSTNAME: eureka
+    ports: ["127.0.0.1:8761:8761"]
+  people:
+    <<: *java
+    user: "${PF_UID:-1000}:${PF_GID:-1000}"
+    build: {context: ., args: {MODULE: people-service}}
+    depends_on:
+      mysql: {condition: service_healthy}
+      eureka: {condition: service_started}
+    environment:
+      <<: *db
+      EUREKA_INSTANCE_HOSTNAME: people
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/people_db
+      JWT_KEYSTORE_PATH: /keys/projectflow.p12
+      JWT_KEYSTORE_PASSWORD: ${JWT_KEYSTORE_PASSWORD:?Set JWT_KEYSTORE_PASSWORD in .env}
+    volumes:
+      - ./.docker-keys/projectflow.p12:/keys/projectflow.p12:ro
+  projects:
+    <<: *java
+    build: {context: ., args: {MODULE: project-service}}
+    depends_on:
+      mysql: {condition: service_healthy}
+      eureka: {condition: service_started}
+    environment:
+      <<: *db
+      EUREKA_INSTANCE_HOSTNAME: projects
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/projects_db
+      JWT_PUBLIC_KEY: file:/keys/public.crt
+    volumes: [*cert]
+  resources:
+    <<: *java
+    build: {context: ., args: {MODULE: resource-service}}
+    depends_on:
+      mysql: {condition: service_healthy}
+      eureka: {condition: service_started}
+    environment:
+      <<: *db
+      EUREKA_INSTANCE_HOSTNAME: resources
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/resource_db
+      JWT_PUBLIC_KEY: file:/keys/public.crt
+    volumes: [*cert]
+  gateway:
+    <<: *java
+    build: {context: ., args: {MODULE: apigateway}}
+    depends_on: [people, projects, resources]
+    environment:
+      <<: *base
+      EUREKA_INSTANCE_HOSTNAME: gateway
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      JWT_PUBLIC_KEY: file:/keys/public.crt
+    volumes: [*cert]
+    ports: ["127.0.0.1:8080:8080"]
+volumes:
+  mysql-data:
