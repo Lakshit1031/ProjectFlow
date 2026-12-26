@@ -26,8 +26,55 @@ jobs:
           chmod 644 .docker-keys/public.crt
           echo "PF_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "PF_GID=$(id -g)" >> "$GITHUB_ENV"
-      - name: Build and start isolated stack
-        run: docker compose up --build -d
+      - name: Wait for Eureka service discovery
+        run: |
+          python3 - <<'PY'
+          import json
+          import time
+          import urllib.request
+
+          required = {
+              "PEOPLE-SERVICE",
+              "PROJECT-SERVICE",
+              "RESOURCE-SERVICE",
+              "APIGATEWAY"
+          }
+
+          for attempt in range(60):
+              try:
+                  request = urllib.request.Request(
+                      "http://127.0.0.1:8761/eureka/apps",
+                      headers={"Accept": "application/json"}
+                  )
+
+                  with urllib.request.urlopen(request, timeout=5) as response:
+                      data = json.load(response)
+
+                  registered = {
+                      app["name"]
+                      for app in data["applications"]["application"]
+                      if any(
+                          instance["status"] == "UP"
+                          for instance in app["instance"]
+                      )
+                  }
+
+                  print("Registered services:", registered, flush=True)
+
+                  if required.issubset(registered):
+                      print("All services registered. Waiting for cache refresh.")
+                      time.sleep(45)
+                      break
+
+              except Exception as error:
+                  print("Waiting for Eureka:", error, flush=True)
+
+              time.sleep(5)
+          else:
+              raise RuntimeError("Services failed to register")
+
+          print("Service discovery readiness check completed")
+          PY
       - name: Run gateway integration checks
         run: |
           python3 tests/seed_ci.py
