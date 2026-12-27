@@ -109,3 +109,22 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker compose down --volumes
+
+  publish-deployment:
+    name: Approve release for deployment
+    needs: integration
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Publish approved release
+        run: git push origin HEAD:refs/heads/deploy-ready
