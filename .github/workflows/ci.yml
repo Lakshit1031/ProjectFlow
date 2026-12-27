@@ -26,58 +26,58 @@ jobs:
           chmod 644 .docker-keys/public.crt
           echo "PF_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "PF_GID=$(id -g)" >> "$GITHUB_ENV"
-      - name: Wait for Eureka service discovery
+      - name: Seed CI test accounts
+        run: python3 tests/seed_ci.py
+
+      - name: Wait for Project Service readiness
         run: |
           python3 - <<'PY'
           import json
           import time
           import urllib.request
+          import urllib.error
 
-          required = {
-              "PEOPLE-SERVICE",
-              "PROJECT-SERVICE",
-              "RESOURCE-SERVICE",
-              "APIGATEWAY"
-          }
+          base = "http://127.0.0.1:8080/api/v1"
+
+          login = urllib.request.Request(
+              base + "/auth/login",
+              data=json.dumps({
+                  "email": "manager@example.org",
+                  "password": "test-only-pass123"
+              }).encode(),
+              headers={"Content-Type": "application/json"}
+          )
+
+          with urllib.request.urlopen(login, timeout=15) as response:
+              token = json.load(response)["token"]
 
           for attempt in range(60):
               try:
                   request = urllib.request.Request(
-                      "http://127.0.0.1:8761/eureka/apps",
-                      headers={"Accept": "application/json"}
+                      base + "/projects",
+                      headers={"Authorization": "Bearer " + token}
                   )
 
-                  with urllib.request.urlopen(request, timeout=5) as response:
-                      data = json.load(response)
+                  with urllib.request.urlopen(request, timeout=10) as response:
+                      if response.status == 200:
+                          print("Project Service is ready")
+                          break
 
-                  registered = {
-                      app["name"]
-                      for app in data["applications"]["application"]
-                      if any(
-                          instance["status"] == "UP"
-                          for instance in app["instance"]
-                      )
-                  }
+              except urllib.error.HTTPError as error:
+                  if error.code < 500:
+                      raise
+                  print("Waiting for Project Service:", error.code)
 
-                  print("Registered services:", registered, flush=True)
-
-                  if required.issubset(registered):
-                      print("All services registered. Waiting for cache refresh.")
-                      time.sleep(45)
-                      break
-
-              except Exception as error:
-                  print("Waiting for Eureka:", error, flush=True)
+              except OSError as error:
+                  print("Waiting for Project Service:", error)
 
               time.sleep(5)
           else:
-              raise RuntimeError("Services failed to register")
-
-          print("Service discovery readiness check completed")
+              raise RuntimeError("Project Service failed readiness check")
           PY
+
       - name: Run gateway integration checks
         run: |
-          python3 tests/seed_ci.py
           python3 tests/test_kanban.py
           python3 tests/test_resources.py
       - name: Print service logs on failure
