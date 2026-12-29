@@ -63,9 +63,21 @@ public class SecurityConfig {
                                 "/api/v1/auth/login"
                         ).permitAll()
 
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/users/me"
+                        // Current user and personal account profile
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/users/me",
+                                "/api/v1/users/me/profile",
+                                "/api/v1/users/me/avatar"
+                        ).authenticated()
+
+                        .requestMatchers(HttpMethod.PUT,
+                                "/api/v1/users/me/profile",
+                                "/api/v1/users/me/password",
+                                "/api/v1/users/me/avatar"
+                        ).authenticated()
+
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/api/v1/users/me/avatar"
                         ).authenticated()
 
                         // Admin operations
