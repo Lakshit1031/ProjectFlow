@@ -1,12 +1,10 @@
 
 package com.hcl.resource_service.config;
 
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-
-import org.springframework.cloud.client.loadbalancer.LoadBalanced;
-import org.springframework.web.client.RestClient;
 
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -18,6 +16,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.client.RestClient;
 
 @Configuration
 @EnableWebSecurity
@@ -45,11 +44,14 @@ public class SecurityConfig {
                                 jakarta.servlet.DispatcherType.ERROR
                         ).permitAll()
 
+                        // Monitoring endpoints
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/actuator/health"
+                                "/actuator/health",
+                                "/actuator/prometheus"
                         ).permitAll()
 
+                        // Resource and budget management
                         .requestMatchers(
                                 "/api/v1/resources/**"
                         ).authenticated()
@@ -65,6 +67,7 @@ public class SecurityConfig {
                         )
                 );
 
+        // Validate the session through People Service.
         http.addFilterAfter(
                 new SessionValidationFilter(peopleBuilder),
                 BearerTokenAuthenticationFilter.class
@@ -80,7 +83,6 @@ public class SecurityConfig {
                 new JwtGrantedAuthoritiesConverter();
 
         authoritiesConverter.setAuthoritiesClaimName("role");
-
         authoritiesConverter.setAuthorityPrefix("");
 
         JwtAuthenticationConverter converter =
