@@ -1,16 +1,20 @@
+
 package com.hcl.apigateway.config;
 
+import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+
+import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
@@ -32,9 +36,27 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**").permitAll()
 
+                        .dispatcherTypeMatchers(
+                                jakarta.servlet.DispatcherType.ERROR
+                        ).permitAll()
+
+                        // Monitoring endpoints
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/actuator/health",
+                                "/actuator/prometheus"
+                        ).permitAll()
+
+                        // Frontend
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/",
+                                "/index.html",
+                                "/assets/**"
+                        ).permitAll()
+
+                        // Authentication
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",
@@ -46,6 +68,7 @@ public class SecurityConfig {
                                 "/api/v1/users/me"
                         ).authenticated()
 
+                        // Admin operations
                         .requestMatchers(
                                 "/api/v1/users",
                                 "/api/v1/users/**",
@@ -55,6 +78,7 @@ public class SecurityConfig {
                                 "/api/v1/employees/**"
                         ).hasRole("ADMIN")
 
+                        // Project operations
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/projects"
@@ -64,6 +88,7 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/v1/projects"
                         ).authenticated()
+
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/v1/projects/*/members/*"
@@ -74,13 +99,31 @@ public class SecurityConfig {
                                 "/api/v1/projects/*/members"
                         ).hasAnyRole("ADMIN", "MANAGER")
 
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/projects/*/status").hasRole("MANAGER")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/projects/*/tasks").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/projects/*/tasks").hasRole("MANAGER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/projects/*/tasks/*/status")
-                                .hasAnyRole("MANAGER", "EMPLOYEE")
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/projects/*/status"
+                        ).hasRole("MANAGER")
 
-                        .requestMatchers("/api/v1/resources/**").authenticated()
+                        // Task management
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/projects/*/tasks"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/projects/*/tasks"
+                        ).hasRole("MANAGER")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/projects/*/tasks/*/status"
+                        ).hasAnyRole("MANAGER", "EMPLOYEE")
+
+                        // Resource management
+                        .requestMatchers(
+                                "/api/v1/resources/**"
+                        ).authenticated()
 
                         .anyRequest().denyAll()
                 )
@@ -93,6 +136,7 @@ public class SecurityConfig {
                         )
                 );
 
+        // Validate the user's current session.
         http.addFilterAfter(
                 new SessionValidationFilter(loadBalancer),
                 BearerTokenAuthenticationFilter.class
@@ -108,7 +152,6 @@ public class SecurityConfig {
                 new JwtGrantedAuthoritiesConverter();
 
         authoritiesConverter.setAuthoritiesClaimName("role");
-
         authoritiesConverter.setAuthorityPrefix("");
 
         JwtAuthenticationConverter converter =
