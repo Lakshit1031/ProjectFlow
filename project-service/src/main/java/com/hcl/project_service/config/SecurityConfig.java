@@ -1,14 +1,22 @@
+
 package com.hcl.project_service.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.web.client.RestClient;
+
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -18,7 +26,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+            HttpSecurity http,
+            @LoadBalanced RestClient.Builder peopleBuilder
+    ) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
@@ -30,7 +40,10 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+
+                        .dispatcherTypeMatchers(
+                                jakarta.servlet.DispatcherType.ERROR
+                        ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -43,7 +56,8 @@ public class SecurityConfig {
                         ).hasAnyRole("ADMIN", "MANAGER")
 
                         .requestMatchers(
-                                HttpMethod.GET, "/api/v1/projects"
+                                HttpMethod.GET,
+                                "/api/v1/projects"
                         ).authenticated()
 
                         .requestMatchers(
@@ -56,11 +70,25 @@ public class SecurityConfig {
                                 "/api/v1/projects/*/members"
                         ).hasAnyRole("ADMIN", "MANAGER")
 
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/projects/*/status").hasRole("MANAGER")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/projects/*/tasks").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/projects/*/tasks").hasRole("MANAGER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/projects/*/tasks/*/status")
-                                .hasAnyRole("MANAGER", "EMPLOYEE")
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/projects/*/status"
+                        ).hasRole("MANAGER")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/projects/*/tasks"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/projects/*/tasks"
+                        ).hasRole("MANAGER")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/projects/*/tasks/*/status"
+                        ).hasAnyRole("MANAGER", "EMPLOYEE")
 
                         .anyRequest().denyAll()
                 )
@@ -72,6 +100,11 @@ public class SecurityConfig {
                                 )
                         )
                 );
+
+        http.addFilterAfter(
+                new SessionValidationFilter(peopleBuilder),
+                BearerTokenAuthenticationFilter.class
+        );
 
         return http.build();
     }

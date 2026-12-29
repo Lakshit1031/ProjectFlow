@@ -19,6 +19,17 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    @Column(name = "session_version", length = 36)
+    private String sessionVersion;
+
+    public String getSessionVersion() {
+        return sessionVersion == null ? "initial" : sessionVersion;
+    }
+
+    public void invalidateSessions() {
+        sessionVersion = java.util.UUID.randomUUID().toString();
+    }
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinTable(
             name = "user_roles",

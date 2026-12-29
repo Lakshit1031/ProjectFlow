@@ -34,8 +34,33 @@ oid=req('/users/me',token=other)['id']
 mid=req('/users/me',token=m)['id']
 directory=req('/users',token=a)
 m2id=next(u['id'] for u in directory if u['email']=='manager2@example.org')
+m2_employee=login('manager2')
+
 req(f'/users/{m2id}/role','PATCH',{'role':'ROLE_MANAGER'},a)
+
+req('/users/me',token=m2_employee,expected=401)
+req('/projects',token=m2_employee,expected=401)
+
 m2=login('manager2')
+
+assert req('/users/me',token=m2)['role']=='ROLE_MANAGER'
+
+req(f'/users/{m2id}/role','PATCH',{'role':'ROLE_EMPLOYEE'},a)
+
+req('/projects','POST',{
+    'name':'Rejected stale session',
+    'managerId':m2id,
+    'startDate':'2027-01-01',
+    'endDate':'2027-03-31'
+},m2,401)
+
+req(f'/users/{m2id}/role','PATCH',{'role':'ROLE_MANAGER'},a)
+
+req('/users/me',token=m2,expected=401)
+
+m2=login('manager2')
+
+assert req('/users/me',token=m2)['role']=='ROLE_MANAGER'
 p=req('/projects','POST',{'name':'Kanban test','managerId':mid,'startDate':'2027-01-01','endDate':'2027-03-31'},m,201)
 pid=p['id']; path=f'/projects/{pid}/tasks'
 for i in [uid,oid]:req(f'/projects/{pid}/members/{i}','PUT',token=m,expected=204)
