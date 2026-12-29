@@ -693,13 +693,44 @@ function App() {
 
   useEffect(() => {
     const expired = () =>
-      leave("Session expired. Sign in again.");
+        leave("Your session expired or your account permissions changed. Please sign in again.");
 
     window.addEventListener("expired", expired);
 
     return () =>
       window.removeEventListener("expired", expired);
   }, []);
+
+  useEffect(() => {
+    if (!me || !getToken()) return;
+
+    let checking = false;
+
+    async function checkSession() {
+
+      if (checking || !getToken()) return;
+
+      checking = true;
+
+      try {
+        await api("/users/me");
+      } catch {
+        // api.js handles invalid sessions.
+      } finally {
+        checking = false;
+      }
+    }
+
+    const timer = window.setInterval(checkSession, 15000);
+
+    window.addEventListener("focus", checkSession);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", checkSession);
+    };
+
+  }, [me]);
 
   useEffect(() => {
     if (!getToken()) {

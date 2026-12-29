@@ -51,21 +51,53 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse updateRole(Long callerId, Long targetId, RoleName role) {
+    public UserResponse updateRole(
+            Long callerId,
+            Long targetId,
+            RoleName role) {
+
         User user = editable(callerId, targetId);
-        if (role != RoleName.ROLE_MANAGER && role != RoleName.ROLE_EMPLOYEE) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role");
+
+        if (role != RoleName.ROLE_MANAGER &&
+                role != RoleName.ROLE_EMPLOYEE) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid role"
+            );
         }
-        user.setRole(roles.findByName(role).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Role missing")));
+
+        if (user.getRole().getName() != role) {
+
+            user.setRole(
+                    roles.findByName(role).orElseThrow(() ->
+                            new ResponseStatusException(
+                                    HttpStatus.INTERNAL_SERVER_ERROR,
+                                    "Role missing"
+                            )
+                    )
+            );
+
+            user.invalidateSessions();
+        }
+
         return response(users.save(user));
     }
 
     @Override
     @Transactional
-    public UserResponse updateStatus(Long callerId, Long targetId, boolean enabled) {
+    public UserResponse updateStatus(
+            Long callerId,
+            Long targetId,
+            boolean enabled) {
+
         User user = editable(callerId, targetId);
-        user.setEnabled(enabled);
+
+        if (user.isEnabled() != enabled) {
+            user.setEnabled(enabled);
+            user.invalidateSessions();
+        }
+
         return response(users.save(user));
     }
 

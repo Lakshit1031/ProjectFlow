@@ -33,6 +33,7 @@ public class JwtServiceImpl implements JwtService {
                 .expiresAt(now.plusSeconds(expiration))
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().getName().name())
+                .claim("session_version", user.getSessionVersion())
                 .build();
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

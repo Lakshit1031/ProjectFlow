@@ -9,6 +9,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -16,7 +18,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+            HttpSecurity http,
+            LoadBalancerClient loadBalancer
+    ) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
@@ -88,6 +92,11 @@ public class SecurityConfig {
                                 )
                         )
                 );
+
+        http.addFilterAfter(
+                new SessionValidationFilter(loadBalancer),
+                BearerTokenAuthenticationFilter.class
+        );
 
         return http.build();
     }
