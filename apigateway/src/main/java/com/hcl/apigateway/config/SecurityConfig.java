@@ -9,8 +9,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.cloud.client.loadbalancer.LoadBalanced;
-import org.springframework.web.client.RestClient;
+import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 
 @Configuration
@@ -20,7 +19,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            @LoadBalanced RestClient.Builder peopleBuilder
+            LoadBalancerClient loadBalancer
     ) throws Exception {
 
         http
@@ -95,7 +94,7 @@ public class SecurityConfig {
                 );
 
         http.addFilterAfter(
-                new SessionValidationFilter(peopleBuilder),
+                new SessionValidationFilter(loadBalancer),
                 BearerTokenAuthenticationFilter.class
         );
 
