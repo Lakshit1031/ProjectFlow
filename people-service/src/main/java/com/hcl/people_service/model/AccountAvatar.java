@@ -16,7 +16,11 @@ public class AccountAvatar {
     private User user;
 
     @Lob
-    @Column(name = "image_data", nullable = false)
+    @Column(
+            name = "image_data",
+            nullable = false,
+            columnDefinition = "MEDIUMBLOB"
+    )
     private byte[] imageData;
 
     public AccountAvatar() {
