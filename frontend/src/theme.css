@@ -1,0 +1,836 @@
+/* Theme selector */
+
+.pf-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    flex-shrink: 0;
+}
+
+.pf-theme-toggle svg {
+    color: #8b5cf6;
+    flex-shrink: 0;
+}
+
+.pf-theme-select {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.pf-theme-select:focus-visible {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.pf-theme-select option {
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
+
+.pf-login-theme {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 24px;
+}
+
+/* Base dark theme */
+
+html[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    --ink: #f1f0f7;
+    --violet: #a78bfa;
+    --line: #34364a;
+
+    --pf-background: #0f111b;
+    --pf-surface: #1b1e2d;
+    --pf-surface-secondary: #242739;
+    --pf-text: #f1f0f7;
+    --pf-muted: #b0aec4;
+
+    --bs-body-bg: #0f111b;
+    --bs-body-color: #f1f0f7;
+    --bs-secondary-color: #b0aec4;
+    --bs-secondary-bg: #353549;
+    --bs-tertiary-bg: #242739;
+    --bs-border-color: #34364a;
+    --bs-emphasis-color: #ffffff;
+}
+
+html[data-bs-theme="dark"] body {
+    background: var(--pf-background);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .pf-theme-toggle {
+    background: var(--pf-surface);
+    border-color: var(--line);
+}
+
+html[data-bs-theme="dark"] .pf-theme-toggle svg {
+    color: #c4b5fd;
+}
+
+@media (max-width: 600px) {
+
+    .pf-theme-toggle {
+        gap: 4px;
+        padding: 6px 8px;
+    }
+
+    .pf-theme-select {
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   DARK MODE - GENERAL STYLING
+========================================= */
+
+html[data-bs-theme="dark"] {
+    --bs-body-color-rgb: 241, 240, 247;
+    --bs-body-bg-rgb: 15, 17, 27;
+
+    --bs-secondary-color-rgb: 176, 174, 196;
+    --bs-secondary-bg-rgb: 53, 53, 73;
+    --bs-tertiary-bg-rgb: 36, 39, 57;
+
+    --bs-heading-color: #f1f0f7;
+
+    --bs-link-color: #c4b5fd;
+    --bs-link-hover-color: #ddd6fe;
+
+    --bs-link-color-rgb: 196, 181, 253;
+    --bs-link-hover-color-rgb: 221, 214, 254;
+}
+
+html[data-bs-theme="dark"] p,
+html[data-bs-theme="dark"] .muted {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] button {
+    color: var(--violet);
+}
+
+html[data-bs-theme="dark"] button:not(.btn):hover {
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .text-secondary,
+html[data-bs-theme="dark"] .text-muted {
+    color: var(--pf-muted) !important;
+}
+
+html[data-bs-theme="dark"] .text-primary {
+    color: #c4b5fd !important;
+}
+
+html[data-bs-theme="dark"] .text-success {
+    color: #86efac !important;
+}
+
+html[data-bs-theme="dark"] .text-danger {
+    color: #fca5a5 !important;
+}
+
+html[data-bs-theme="dark"] .text-warning {
+    color: #fcd34d !important;
+}
+
+html[data-bs-theme="dark"] .text-info {
+    color: #93c5fd !important;
+}
+
+
+/* =========================================
+   LOGIN AND REGISTRATION
+========================================= */
+
+html[data-bs-theme="dark"] .login {
+    background: var(--pf-background);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .login section {
+    background: var(--pf-background);
+}
+
+html[data-bs-theme="dark"] .login form h2 {
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .login .intro p {
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .login aside {
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .login form label {
+    color: #e2e0ee;
+}
+
+
+/* =========================================
+   NAVIGATION AND HEADER
+========================================= */
+
+html[data-bs-theme="dark"] .workspace > header {
+    background: var(--pf-surface);
+    border-bottom-color: var(--line);
+}
+
+html[data-bs-theme="dark"] .identity {
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .worktabs {
+    border-color: var(--line);
+}
+
+html[data-bs-theme="dark"] .worktabs button {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .worktabs button:hover {
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .worktabs button[aria-pressed="true"] {
+    color: #c4b5fd;
+    border-bottom-color: #a78bfa;
+}
+
+
+/* =========================================
+   PROJECTS AND PEOPLE MANAGEMENT
+========================================= */
+
+html[data-bs-theme="dark"] .panel,
+html[data-bs-theme="dark"] .tile,
+html[data-bs-theme="dark"] .skill {
+    background: var(--pf-surface);
+    border-color: var(--line);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .panel {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+html[data-bs-theme="dark"] .tile {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .tile strong {
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .tile.selected {
+    color: #ffffff;
+    background: linear-gradient(
+            125deg,
+            #5b21b6,
+            #6d28d9
+    );
+    border-color: #a78bfa;
+}
+
+html[data-bs-theme="dark"] .tile.selected strong {
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .skill span {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .projectcard {
+    background: var(--pf-surface);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .projectcard svg {
+    color: var(--violet);
+}
+
+
+/* =========================================
+   FORMS, INPUTS AND SEARCH
+========================================= */
+
+html[data-bs-theme="dark"] .field,
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select {
+    background-color: var(--pf-surface-secondary);
+    border-color: var(--line);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .field.bg-white {
+    background-color: var(--pf-surface-secondary) !important;
+}
+
+html[data-bs-theme="dark"] .field input {
+    color: var(--pf-text);
+    background: transparent;
+}
+
+html[data-bs-theme="dark"] .field input::placeholder,
+html[data-bs-theme="dark"] .form-control::placeholder {
+    color: #9d9bb2;
+    opacity: 1;
+}
+
+html[data-bs-theme="dark"] .field svg {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .field button {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .field:focus-within,
+html[data-bs-theme="dark"] .form-control:focus,
+html[data-bs-theme="dark"] .form-select:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.18);
+}
+
+html[data-bs-theme="dark"] .form-control:focus,
+html[data-bs-theme="dark"] .form-select:focus {
+    background-color: var(--pf-surface-secondary);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .form-control:disabled,
+html[data-bs-theme="dark"] .form-select:disabled {
+    background-color: #292c3c;
+    color: #9d9bb2;
+}
+
+html[data-bs-theme="dark"] select option {
+    background: var(--pf-surface);
+    color: var(--pf-text);
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+html[data-bs-theme="dark"] .btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #6946d9;
+    --bs-btn-border-color: #6946d9;
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #5b21b6;
+    --bs-btn-hover-border-color: #5b21b6;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #4c1d95;
+    --bs-btn-active-border-color: #4c1d95;
+
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: #574487;
+
+    box-shadow: none;
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: #c4b5fd;
+    --bs-btn-border-color: #8b5cf6;
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #6d28d9;
+    --bs-btn-hover-border-color: #6d28d9;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #5b21b6;
+    --bs-btn-active-border-color: #5b21b6;
+
+    --bs-btn-disabled-color: #9d8ac9;
+    --bs-btn-disabled-border-color: #68519b;
+}
+
+html[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: #d1cfde;
+    --bs-btn-border-color: #555870;
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #393c50;
+    --bs-btn-hover-border-color: #757990;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #45485d;
+
+    --bs-btn-disabled-color: #9d9bb2;
+    --bs-btn-disabled-border-color: #555870;
+}
+
+html[data-bs-theme="dark"] .btn-outline-danger {
+    --bs-btn-color: #fca5a5;
+    --bs-btn-border-color: #b45353;
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #991b1b;
+    --bs-btn-hover-border-color: #991b1b;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #7f1d1d;
+}
+
+html[data-bs-theme="dark"] .btn {
+    color: var(--bs-btn-color);
+}
+
+html[data-bs-theme="dark"] .btn:hover {
+    color: var(--bs-btn-hover-color);
+}
+
+html[data-bs-theme="dark"] .btn:active {
+    color: var(--bs-btn-active-color);
+}
+
+html[data-bs-theme="dark"] .btn:disabled {
+    color: var(--bs-btn-disabled-color);
+}
+
+
+/* =========================================
+   TABLES
+========================================= */
+
+html[data-bs-theme="dark"] .table {
+    --bs-table-color: var(--pf-text);
+    --bs-table-bg: var(--pf-surface);
+    --bs-table-border-color: var(--line);
+
+    --bs-table-striped-bg: #242739;
+    --bs-table-striped-color: var(--pf-text);
+
+    --bs-table-hover-bg: #292c3f;
+    --bs-table-hover-color: var(--pf-text);
+
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .table th {
+    background: var(--pf-surface-secondary);
+    color: #c2bfd3;
+}
+
+html[data-bs-theme="dark"] .table > :not(caption) > * > * {
+    border-color: var(--line);
+}
+
+
+/* =========================================
+   AVATARS AND STATUS BADGES
+========================================= */
+
+html[data-bs-theme="dark"] .avatar {
+    background: #3b2b61;
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] tr:nth-child(even) .avatar {
+    background: #48321f;
+    color: #fed7aa;
+}
+
+html[data-bs-theme="dark"] .pill {
+    background: #38265d;
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .green {
+    background: #123d2d;
+    color: #86efac;
+}
+
+html[data-bs-theme="dark"] .gray {
+    background: #48272d;
+    color: #fca5a5;
+}
+
+
+/* =========================================
+   DIALOGS AND POPUPS
+========================================= */
+
+html[data-bs-theme="dark"] dialog {
+    background: var(--pf-surface);
+    color: var(--pf-text);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+html[data-bs-theme="dark"] dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(5px);
+}
+
+html[data-bs-theme="dark"] dialog h3 {
+    color: var(--pf-text);
+}
+
+
+/* =========================================
+   KANBAN TASK BOARD
+========================================= */
+
+html[data-bs-theme="dark"] .task-column {
+    background: #161925;
+}
+
+html[data-bs-theme="dark"] .task-column-head {
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .task-card {
+    background: var(--pf-surface-secondary);
+    border-color: var(--line);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .task-card h4 {
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .task-count {
+    background: #353549;
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .task-empty,
+html[data-bs-theme="dark"] .task-card small,
+html[data-bs-theme="dark"] .task-description,
+html[data-bs-theme="dark"] .task-meta {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .task-note {
+    background: #303347;
+}
+
+html[data-bs-theme="dark"] .task-dot.in_progress {
+    background: #93c5fd;
+}
+
+html[data-bs-theme="dark"] .task-dot.in_review {
+    background: #fcd34d;
+}
+
+html[data-bs-theme="dark"] .task-dot.done {
+    background: #4ade80;
+}
+
+html[data-bs-theme="dark"] .priority {
+    background: #38265d;
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .priority.high {
+    background: #493515;
+    color: #fcd34d;
+}
+
+html[data-bs-theme="dark"] .priority.critical {
+    background: #48272d;
+    color: #fca5a5;
+}
+
+html[data-bs-theme="dark"] .priority.low {
+    background: #123d2d;
+    color: #86efac;
+}
+
+html[data-bs-theme="dark"] .task-action {
+    background: #38265d;
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .task-action.approve {
+    background: #123d2d;
+    color: #86efac;
+}
+
+html[data-bs-theme="dark"] .task-action.reject {
+    background: #493515;
+    color: #fcd34d;
+}
+
+html[data-bs-theme="dark"] .task-action:hover {
+    filter: brightness(1.15);
+}
+
+
+/* =========================================
+   RESOURCES, BUDGET AND ANALYTICS
+========================================= */
+
+html[data-bs-theme="dark"] .metric strong {
+    color: #c4b5fd;
+}
+
+html[data-bs-theme="dark"] .metric small {
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .meter {
+    background: #353549;
+}
+
+html[data-bs-theme="dark"] .meter > div {
+    background: linear-gradient(
+            90deg,
+            #7c3aed,
+            #a78bfa
+    );
+}
+
+html[data-bs-theme="dark"] .candidate,
+html[data-bs-theme="dark"] .expense-item {
+    background: var(--pf-surface-secondary);
+    border-color: var(--line);
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .expense-rejected {
+    background: #48272d;
+    color: #fca5a5;
+}
+
+
+/* =========================================
+   MY ACCOUNT AND PERSONAL PROFILE
+========================================= */
+
+html[data-bs-theme="dark"] .ap-card {
+    background: var(--pf-surface);
+    border-color: var(--line);
+    color: var(--pf-text);
+
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+}
+
+html[data-bs-theme="dark"] .ap-hero {
+    background: linear-gradient(
+            135deg,
+            #28203f,
+            var(--pf-surface) 65%
+    );
+}
+
+html[data-bs-theme="dark"] .ap-role {
+    background: #38265d;
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .ap-active {
+    background: #123d2d;
+    color: #86efac;
+}
+
+html[data-bs-theme="dark"] .ap-avatar {
+    background: linear-gradient(
+            135deg,
+            #4f46e5,
+            #6d28d9
+    );
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .ap-heading > svg {
+    color: #a78bfa;
+}
+
+html[data-bs-theme="dark"] .ap-field label {
+    color: #d5d2e3;
+}
+
+html[data-bs-theme="dark"] .ap-field .form-control[readonly] {
+    background: #242739;
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .ap-security-note {
+    background: #242739;
+    color: var(--pf-muted);
+}
+
+html[data-bs-theme="dark"] .ap-progress {
+    background: #353549;
+}
+
+html[data-bs-theme="dark"] .ap-progress > div {
+    background: linear-gradient(
+            90deg,
+            #7c3aed,
+            #a78bfa
+    );
+}
+
+
+/* =========================================
+   PROFILE PHOTO
+========================================= */
+
+html[data-bs-theme="dark"] .ap-camera-button {
+    background: #6d28d9;
+    border-color: var(--pf-surface);
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .ap-camera-button:hover {
+    background: #7c3aed;
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .ap-remove-avatar {
+    color: #fca5a5;
+}
+
+
+/* =========================================
+   ACCOUNT SECURITY - PASSWORD CHANGE
+========================================= */
+
+html[data-bs-theme="dark"] .ap-password-notice {
+    background: #29213f;
+    border-color: #493867;
+    color: var(--pf-text);
+}
+
+html[data-bs-theme="dark"] .ap-password-notice svg {
+    color: #c4b5fd;
+}
+
+
+/* =========================================
+   PROFESSIONAL SKILLS
+========================================= */
+
+html[data-bs-theme="dark"] .ps-stat {
+    background: var(--pf-surface-secondary);
+    border-color: var(--line);
+}
+
+html[data-bs-theme="dark"] .ps-skill {
+    background: var(--pf-surface-secondary);
+    border-color: var(--line);
+}
+
+html[data-bs-theme="dark"] .ps-skill:hover {
+    border-color: #a78bfa;
+}
+
+html[data-bs-theme="dark"] .ps-stat svg,
+html[data-bs-theme="dark"] .ps-empty svg,
+html[data-bs-theme="dark"] .ps-note svg {
+    color: #c4b5fd;
+}
+
+html[data-bs-theme="dark"] .ps-level-1 {
+    background: #353549;
+    color: #d5d2e3;
+}
+
+html[data-bs-theme="dark"] .ps-level-2 {
+    background: #1e3a5f;
+    color: #bfdbfe;
+}
+
+html[data-bs-theme="dark"] .ps-level-3 {
+    background: #493515;
+    color: #fcd34d;
+}
+
+html[data-bs-theme="dark"] .ps-level-4 {
+    background: #38265d;
+    color: #ddd6fe;
+}
+
+html[data-bs-theme="dark"] .ps-level-5 {
+    background: #123d2d;
+    color: #86efac;
+}
+
+html[data-bs-theme="dark"] .ps-segment {
+    background: #3b3e52;
+}
+
+html[data-bs-theme="dark"] .ps-segment.filled {
+    background: linear-gradient(
+            90deg,
+            #7c3aed,
+            #a78bfa
+    );
+}
+
+html[data-bs-theme="dark"] .ps-empty {
+    background: var(--pf-surface-secondary);
+    border-color: var(--line);
+}
+
+html[data-bs-theme="dark"] .ps-note {
+    background: var(--pf-surface-secondary);
+    border-color: var(--line);
+    color: var(--pf-muted);
+}
+
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+html[data-bs-theme="dark"] button:focus-visible,
+html[data-bs-theme="dark"] a:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   RESPONSIVE THEME CONTROLS
+========================================= */
+
+@media (max-width: 600px) {
+
+    .workspace > header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .workspace > header > .d-flex {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px !important;
+    }
+
+    .workspace .worktabs {
+        flex-wrap: wrap;
+    }
+
+    .pf-theme-toggle {
+        padding: 6px 8px;
+    }
+
+    .pf-login-theme {
+        margin-bottom: 20px;
+    }
+}

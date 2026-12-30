@@ -100,6 +100,9 @@ jobs:
           python3 tests/test_kanban.py
           python3 tests/test_resources.py
 
+      - name: Run account management integration checks
+        run: python3 tests/test_account.py
+
       - name: Print service logs on failure
         if: failure()
         run: |

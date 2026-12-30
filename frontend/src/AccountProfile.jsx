@@ -18,6 +18,7 @@ import {
 import { api } from "./api";
 import ChangePassword from "./ChangePassword";
 import ProfileAvatar from "./ProfileAvatar";
+import ProfessionalSkills from "./ProfessionalSkills";
 import "./account-profile.css";
 
 const emptyProfile = {
@@ -463,6 +464,15 @@ export default function AccountProfile({ me, leave }) {
                 </section>
 
             </form>
+
+            {/* Professional skills */}
+
+            {me.role === "ROLE_EMPLOYEE" && (
+                <ProfessionalSkills
+                    key={me.id}
+                    userId={me.id}
+                />
+            )}
 
             {/* Account information */}
 

@@ -27,6 +27,9 @@ import "./style.css";
 import Projects from "./Projects";
 import Activity from "./Activity";
 import AccountProfile from "./AccountProfile";
+import { ThemeProvider } from "./ThemeProvider";
+import ThemeToggle from "./ThemeToggle";
+import LandingPage from "./LandingPage";
 
 import { api, getToken, setToken } from "./api";
 
@@ -49,8 +52,14 @@ function Logo() {
 // LOGIN AND REGISTRATION
 // ======================================================
 
-function Login({ enter, message }) {
-  const [register, toggle] = state(false);
+function Login({
+                 enter,
+                 message,
+                 initialRegister = false,
+                 onBack,
+               }) {
+
+  const [register, toggle] = state(initialRegister);
   const [email, E] = state("");
   const [pass, P] = state("");
   const [show, S] = state(false);
@@ -140,6 +149,19 @@ function Login({ enter, message }) {
             <div className="mobileLogo">
               <Logo />
             </div>
+
+            <div className="pf-login-theme">
+              <ThemeToggle />
+            </div>
+
+            <button
+                type="button"
+                className="lp-back-home"
+                onClick={onBack}
+                disabled={busy}
+            >
+              ← Back to home
+            </button>
 
             <h2>
               {register
@@ -891,6 +913,8 @@ function Workspace({ me, leave }) {
 
             </button>
 
+            <ThemeToggle />
+
             <button
 
                 onClick={() => leave("")}
@@ -1517,6 +1541,13 @@ function App() {
 
   const [message, F] = state("");
 
+  const [authScreen, setAuthScreen] =
+      state("landing");
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [authScreen, me]);
+
   const [loading, setLoading] = state(
       Boolean(getToken())
   );
@@ -1529,7 +1560,7 @@ function App() {
   // Logout and invalidate the browser session
   // ------------------------------------------------------
 
-  function leave(msg) {
+  function leave(msg = "") {
 
     setToken("");
 
@@ -1540,6 +1571,10 @@ function App() {
     setError("");
 
     setLoading(false);
+
+    setAuthScreen(
+        msg ? "login" : "landing"
+    );
 
   }
 
@@ -1741,26 +1776,63 @@ function App() {
 
   }
 
-  // ------------------------------------------------------
-  // Render workspace or authentication page
-  // ------------------------------------------------------
+// ------------------------------------------------------
+// Render workspace, landing page or authentication page
+// ------------------------------------------------------
 
-  return me ? (
+  if (me) {
 
-      <Workspace
-          me={me}
-          leave={leave}
-      />
+    return (
+        <Workspace
+            me={me}
+            leave={leave}
+        />
+    );
 
-  ) : (
+  }
+
+  if (authScreen === "landing") {
+
+    return (
+        <LandingPage
+
+            onLogin={() => {
+              F("");
+              setAuthScreen("login");
+            }}
+
+            onRegister={() => {
+              F("");
+              setAuthScreen("register");
+            }}
+
+        />
+    );
+
+  }
+
+  return (
 
       <Login
+
+          key={authScreen}
+
           enter={M}
+
           message={message}
+
+          initialRegister={
+              authScreen === "register"
+          }
+
+          onBack={() => {
+            F("");
+            setAuthScreen("landing");
+          }}
+
       />
 
   );
-
 }
 
 // ======================================================
@@ -1769,4 +1841,8 @@ function App() {
 
 createRoot(
     document.getElementById("root")
-).render(<App />);
+).render(
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+);

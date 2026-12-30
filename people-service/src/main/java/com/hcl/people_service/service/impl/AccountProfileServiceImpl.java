@@ -2,10 +2,17 @@ package com.hcl.people_service.service.impl;
 
 import com.hcl.people_service.dto.AccountProfileRequest;
 import com.hcl.people_service.dto.AccountProfileResponse;
+import com.hcl.people_service.dto.EmployeeSkillResponse;
+
+import com.hcl.people_service.enums.RoleName;
+
 import com.hcl.people_service.model.AccountProfile;
 import com.hcl.people_service.model.User;
+
 import com.hcl.people_service.repository.AccountProfileRepository;
 import com.hcl.people_service.repository.UserRepository;
+import com.hcl.people_service.repository.EmployeeSkillRepository;
+
 import com.hcl.people_service.service.AccountProfileService;
 
 import org.springframework.http.HttpStatus;
@@ -13,19 +20,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Comparator;
+import java.util.List;
+
 @Service
 public class AccountProfileServiceImpl
         implements AccountProfileService {
 
     private final AccountProfileRepository profiles;
     private final UserRepository users;
+    private final EmployeeSkillRepository employeeSkills;
 
     public AccountProfileServiceImpl(
             AccountProfileRepository profiles,
-            UserRepository users) {
+            UserRepository users,
+            EmployeeSkillRepository employeeSkills) {
 
         this.profiles = profiles;
         this.users = users;
+        this.employeeSkills = employeeSkills;
     }
 
     @Override
@@ -68,6 +81,35 @@ public class AccountProfileServiceImpl
         profile.setExperienceYears(request.experienceYears());
 
         return response(profiles.saveAndFlush(profile));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeeSkillResponse> getSkills(Long userId) {
+
+        User user = activeUser(userId);
+
+        if (user.getRole().getName() != RoleName.ROLE_EMPLOYEE) {
+            return List.of();
+        }
+
+        return employeeSkills.findById_UserId(userId)
+                .stream()
+                .map(link -> new EmployeeSkillResponse(
+                        link.getSkill().getId(),
+                        link.getSkill().getName(),
+                        link.getLevel()
+                ))
+                .sorted(
+                        Comparator.comparing(
+                                        EmployeeSkillResponse::level
+                                ).reversed()
+                                .thenComparing(
+                                        EmployeeSkillResponse::skillName,
+                                        String.CASE_INSENSITIVE_ORDER
+                                )
+                )
+                .toList();
     }
 
     private User activeUser(Long userId) {

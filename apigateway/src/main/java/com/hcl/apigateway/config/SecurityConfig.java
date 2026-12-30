@@ -67,7 +67,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/users/me",
                                 "/api/v1/users/me/profile",
-                                "/api/v1/users/me/avatar"
+                                "/api/v1/users/me/avatar",
+                                "/api/v1/users/me/profile/skills"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.PUT,
