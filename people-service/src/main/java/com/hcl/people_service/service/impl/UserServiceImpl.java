@@ -107,11 +107,26 @@ public class UserServiceImpl implements UserService {
     }
 
     private User editable(Long callerId, Long targetId) {
+
         verifyAdmin(callerId);
-        User target = findUser(targetId);
-        if (callerId.equals(targetId) || target.getRole().getName() == RoleName.ROLE_ADMIN) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Protected account");
+
+        User target = users.findByIdForUpdate(targetId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found"
+                        )
+                );
+
+        if (callerId.equals(targetId)
+                || target.getRole().getName() == RoleName.ROLE_ADMIN) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Protected account"
+            );
         }
+
         return target;
     }
 

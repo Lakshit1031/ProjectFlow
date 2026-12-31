@@ -12,8 +12,8 @@ public class RegisterRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 12, max = 64,
-            message = "Password must contain 12 to 64 characters")
+    @Size(min = 8, max = 64,
+            message = "Password must contain 8 to 64 characters")
     private String password;
 
     public RegisterRequest() {
